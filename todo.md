@@ -1,14 +1,16 @@
 # TO DO :
 
-## Evolutions possibles :
+## Fait :
 
-- rendre le code fonctionnel pour d'autres langues et permettre de choisir
+- Permettre de télécharger le résultat en excel 
+
+## Evolutions possibles :
 
 - stocker les résultats dans le session state pour éviter de tout devoir relancer
 
-- Permettre de télécharger le résultat, soit en pdf soit en excel (pour l'instant il n'y a que le CSV, mais ça n'est pas idéal pour les non-techniques)
-
 - Permettre d'upload des documents textes
+
+- rendre le code fonctionnel pour d'autres langues et permettre de choisir
 
 - Explorer le site Gutenberg.org et regarder s'il n'y a pas une API qui permettrait de rechercher un livre sans avoir besoin de l'URL exacte
 
