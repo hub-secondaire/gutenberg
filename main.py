@@ -7,12 +7,22 @@ from collections import Counter
 import pandas as pd
 import requests
 import streamlit as st
-from langdetect import detect
+from langdetect import LangDetectException, detect
 from spacy import load
 
 
+@st.cache_resource
+def load_model(name: str):
+    return load(name, disable=["parser", "ner"])
+
+def detect_lang(text: str):
+    try:
+        return detect(text)
+    except LangDetectException:
+        return ""
+
 @st.fragment
-def section_ballons():
+def balloons_section():
   if st.button("Afficher les ballons à nouveau"):
     st.balloons()
 
@@ -25,27 +35,27 @@ if st.button(label="**Lancer l'analyse**", width="stretch"):
     with st.spinner("chargement du texte"):
         reponse = requests.get(url, timeout=10)
         reponse.encoding = "utf-8"  # important pour l'allemand (umlauts)
-        texte = reponse.text
-        st.text_area(label="**Début :**", value=texte[:500], disabled=True)
-        st.text_area(label="**Début :**", value=texte[-500:], disabled=True)
-        st.markdown(f"**Nombre de caractères :** {len(texte)}")
+        text = reponse.text
+        st.text_area(label="**Début :**", value=text[:500], disabled=True)
+        st.text_area(label="**Début :**", value=text[-500:], disabled=True)
+        st.markdown(f"**Nombre de caractères :** {len(text)}")
     with st.spinner("**Traitement : Elimination des phrases qui ne sont pas dans la bonne langue...**"):
         phrases_de = [
-            p for p in texte.split("\n")
-            if p.strip() and detect(p) == "de"
+            p for p in text.split("\n")
+            if p.strip() and detect_lang(p) == "de"
         ]
-        texte = " ".join(phrases_de)
+        text = " ".join(phrases_de)
 
     with st.spinner("**Chargement du dictionnaire allemand**"):
         try:
-            nlp = load("de_core_news_sm")
+            nlp = load_model("de_core_news_sm")
         except OSError:
             from spacy.cli.download import download
             download("de_core_news_sm")
-            nlp = load("de_core_news_sm")
+            nlp = load_model("de_core_news_sm")
 
     with st.spinner("**Traitement : Calcul de l'occurrence des lemmes...**"):
-        doc = nlp(texte)
+        doc = nlp(text)
 
         lemmes = [
             token.lemma_ for token in doc 
@@ -65,5 +75,5 @@ if st.button(label="**Lancer l'analyse**", width="stretch"):
         st.session_state.balloons_initiaux = True
         st.balloons()
     st.balloons()
-    section_ballons()
+    # balloons_section()
 
